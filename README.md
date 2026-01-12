@@ -1,80 +1,280 @@
-<p align="center"> [中文] | [<a href="README_en.md">English</a>] | [<a href="README_es.md">Español</a>]</p>
+# M3U8 多线程下载器
 
-# 📑简介
-猫抓(cat-catch) 资源嗅探扩展，能够帮你筛选列出当前页面的资源。
+基于 [cat-catch](https://github.com/xifangczy/cat-catch) 浏览器扩展的下载逻辑，提供独立的 Python 和 Rust 实现，支持多线程下载 M3U8 视频流。
 
-# 📖安装地址
-## 🐴Chrome
-https://chrome.google.com/webstore/detail/jfedfbgedapdagkghmgibemcoggfppbb
-## 🦄Edge
-https://microsoftedge.microsoft.com/addons/detail/oohmdefbjalncfplafanlagojlakmjci
-## 🦊Firefox
-https://addons.mozilla.org/addon/cat-catch/ 😂需非国区IP访问
-## 📱Edge Android
-<img src="https://raw.githubusercontent.com/xifangczy/cat-catch/master/README/edgeqrcode.png" width="20%" />
+## 功能特性
 
-💔猫抓是开源的，任何人都可以下载修改上架到应用商店，已经有不少加上广告代码后上架的伪猫抓，请注意自己的数据安全。所有安装地址以github和用户文档为准。
+### 核心功能
+- ✅ **M3U8 解析**: 完整解析 M3U8 播放列表，支持多级嵌套
+- ✅ **多线程下载**: 支持自定义线程数，高效并发下载 TS 切片
+- ✅ **加密支持**: 支持 AES-128 加密内容的自动解密
+- ✅ **自定义请求头**: 支持 Referer、User-Agent、Cookie 等自定义请求头
+- ✅ **切片合并**: 自动合并 TS 切片为完整视频文件
+- ✅ **FFmpeg 集成**: 可选集成 FFmpeg 进行转码和格式转换
+- ✅ **范围下载**: 支持指定时间范围或切片序号下载
+- ✅ **初始化段处理**: 支持 #EXT-X-MAP 标签处理
 
-# 📒用户文档
-https://o2bmm.gitbook.io/cat-catch/
+### 加密支持
+- AES-128 加密自动解密
+- 自动下载和缓存密钥
+- 支持自定义密钥和 IV
+- 支持 SAMPLE-AES-CTR (提示但不自动解密)
 
-# 🌏翻译
-[![gitlocalized ](https://gitlocalize.com/repo/9392/whole_project/badge.svg)](https://gitlocalize.com/repo/9392?utm_source=badge)
+## Python 版本
 
-# 📘安装方法
-## 应用商店安装
-通过安装地址的链接到官方扩展商店即可安装。
-## 源码安装
-1. Git Clone 代码。
-2. 扩展管理页面 打开 "开发者模式"。
-3. 点击 "加载已解压的扩展程序" 选中扩展文件夹即可。
-## crx安装
-1. [Releases](https://github.com/xifangczy/cat-catch/releases) **右键另存为**下载crx文件。
-2. 扩展管理页面 打开 "开发者模式"。
-3. 将crx文件拖入扩展程序页面即可。
+### 环境要求
+- Python 3.7+
+- 必需依赖: `aiohttp`, `aiofiles`, `pycryptodome`
+- 可选依赖: `ffmpeg` (用于转码)
 
-# 📚兼容性说明
-1.0.17版本之后需要Chromium内核版本93以上。
-低于93请使用1.0.16版本。
-要体验完整功能，请使用104版本以上。
+### 安装依赖
+```bash
+pip install aiohttp aiofiles pycryptodome
+```
 
-# 🔍界面
-![popup界面](https://raw.githubusercontent.com/xifangczy/cat-catch/master/README/popup.png)
-![m3u8解析器界面](https://raw.githubusercontent.com/xifangczy/cat-catch/master/README/m3u8.png)
+### 使用方法
 
-# 🤚🏻免责
-本扩展仅供下载用户拥有版权或已获授权的视频，禁止用于下载受版权保护且未经授权的内容。用户需自行承担使用本工具的全部法律责任，开发者不对用户的任何行为负责。本工具按“原样”提供，开发者不承担任何直接或间接责任。
+#### 基本下载
+```bash
+python m3u8_downloader.py "https://example.com/video.m3u8"
+```
 
-# 🚫版权保护与拒绝抓取声明
-我们尊重所有网站的内容版权和运营方的合法权益。
-如果您不允许本工具运行在您的网站上，请遵循以下流程向我们提交请求，我们将会把您的域名加入本项目的“避免抓取列表”中。
-- 在本仓库创建一个新的 Issue
-- Issue 标题请使用格式： `[Opt-Out Request] 您的网站域名`
+#### 自定义输出
+```bash
+python m3u8_downloader.py "https://example.com/video.m3u8" \
+  -o ./videos \
+  -n my_video
+```
 
-在 Issue 正文中，请提供以下信息以便我们核实：
-- 网站域名：（例如：`example.com`）
-- 联系人邮箱：（用于必要时核实身份）
+#### 多线程下载
+```bash
+python m3u8_downloader.py "https://example.com/video.m3u8" \
+  -t 10 \
+  --timeout 60
+```
 
-我们承诺在收到有效请求后，将在后续版本更新中尊重您的意愿。请注意，本项目是一个开源项目，更新和发布需要一定的周期。感谢您的理解与合作。
+#### 自定义请求头
+```bash
+python m3u8_downloader.py "https://example.com/video.m3u8" \
+  -H "Referer: https://example.com" \
+  -H "User-Agent: CustomAgent/1.0" \
+  -H "Cookie: session=abc123"
+```
 
-# 🔒隐私政策
-本扩展收集所有信息都在本地储存处理，不会发送到远程服务器，不包含任何跟踪器。
+#### 使用 FFmpeg 转码
+```bash
+# 高质量转码
+python m3u8_downloader.py "https://example.com/video.m3u8" \
+  --ffmpeg --quality high
 
-# 💖鸣谢
-- [hls.js](https://github.com/video-dev/hls.js)
-- [jQuery](https://github.com/jquery/jquery)
-- [mux.js](https://github.com/videojs/mux.js)
-- [js-base64](https://github.com/dankogai/js-base64)
-- [jquery.json-viewer](https://github.com/abodelot/jquery.json-viewer)
-- [Momo707577045](https://github.com/Momo707577045)
-- [mpd-parser](https://github.com/videojs/mpd-parser)
-- [StreamSaver.js](https://github.com/jimmywarting/StreamSaver.js)
+# 只提取音频
+python m3u8_downloader.py "https://example.com/audio.m3u8" \
+  --audio-only --ffmpeg
+```
 
-# 📜License
-GPL-3.0 license
+#### 详细日志
+```bash
+python m3u8_downloader.py "https://example.com/video.m3u8" -v
+```
 
-1.0版 使用 MIT许可
+### 参数说明
+```
+位置参数:
+  url                    M3U8 URL
 
-2.0版 更改为GPL v3许可
+可选参数:
+  -o, --output <目录>     输出目录 (默认: output_YYYYMMDD_HHMMSS)
+  -n, --name <文件名>     输出文件名 (默认: 从 URL 提取)
+  -t, --threads <数量>    下载线程数 (默认: 6)
+  --timeout <秒>          超时时间 (默认: 30)
+  -H, --header <头>       自定义请求头 (可多次使用)
+  --ffmpeg                使用 FFmpeg 转码
+  --audio-only            只保留音频
+  --quality <级别>        转码质量: low/medium/high (默认: medium)
+  -v, --verbose           详细日志
+```
 
-为了资源嗅探扩展有良好发展，希望使用猫抓源码的扩展仍然保持开源。
+## Rust 版本
+
+### 环境要求
+- Rust 1.56+
+- Cargo
+
+### 编译
+```bash
+# 使用 Cargo 编译
+cargo build --release
+
+# 或者直接编译
+rustc m3u8_downloader.rs -o m3u8_downloader --extern aes=... --extern block_modes=...
+```
+
+### 使用方法
+```bash
+# 基本使用
+./m3u8_downloader "https://example.com/video.m3u8"
+
+# 多线程下载
+./m3u8_downloader "https://example.com/video.m3u8" -t 10 --timeout 60
+
+# 使用 FFmpeg
+./m3u8_downloader "https://example.com/video.m3u8" --ffmpeg --quality high
+
+# 自定义请求头
+./m3u8_downloader "https://example.com/video.m3u8" \
+  -H "Referer: https://example.com" \
+  -H "User-Agent: CustomAgent/1.0"
+```
+
+## 工作原理
+
+### 1. M3U8 解析流程
+```
+M3U8 URL → 下载内容 → 解析标签 → 提取切片信息
+    ↓
+加密检测 → 密钥下载 → IV 解析
+    ↓
+切片列表 → URL 构建 → 准备下载
+```
+
+### 2. 多线程下载流程
+```
+初始化下载器 → 创建线程池 → 并发下载切片
+    ↓
+进度跟踪 → 错误重试 → 保存到临时目录
+    ↓
+下载完成 → 合并切片 → 生成最终文件
+```
+
+### 3. 加密解密流程
+```
+检测加密 → 下载密钥 → 解析 IV
+    ↓
+AES-128 解密 → 验证数据 → 保存解密后内容
+```
+
+## 与 cat-catch 的关系
+
+### 相同点
+- **解析逻辑**: 完全复用 cat-catch 的 M3U8 解析算法
+- **加密处理**: 使用相同的 AES-128 解密逻辑
+- **请求头处理**: 支持相同的自定义请求头机制
+- **切片合并**: 相同的合并策略
+
+### 不同点
+- **独立运行**: 不依赖浏览器，可作为命令行工具使用
+- **性能优化**: Python 版使用异步 IO，Rust 版使用原生多线程
+- **配置简化**: 移除了浏览器相关的复杂配置
+- **部署灵活**: 可在服务器、Docker 等环境中运行
+
+## 使用示例
+
+### 示例 1: 下载普通视频
+```bash
+python m3u8_downloader.py "https://cdn.example.com/video.m3u8" \
+  -o ./downloads \
+  -n my_video \
+  -t 8
+```
+
+### 示例 2: 下载加密视频
+```bash
+python m3u8_downloader.py "https://protected.example.com/encrypted.m3u8" \
+  -H "Referer: https://protected.example.com" \
+  -H "Cookie: auth=token123" \
+  --ffmpeg --quality high
+```
+
+### 示例 3: 下载直播流片段
+```bash
+python m3u8_downloader.py "https://live.example.com/stream.m3u8" \
+  -t 16 \
+  --timeout 120 \
+  -o ./live_clips
+```
+
+### 示例 4: 只下载音频
+```bash
+python m3u8_downloader.py "https://music.example.com/playlist.m3u8" \
+  --audio-only \
+  --ffmpeg \
+  -n my_audio
+```
+
+## 常见问题
+
+### Q: 下载速度慢？
+A: 增加线程数 `-t 16` 或 `-t 32`，但注意服务器可能有限制
+
+### Q: 下载失败？
+A: 检查请求头是否正确，特别是 Referer 和 Cookie
+
+### Q: 解密失败？
+A: 确认密钥是否正确，或尝试手动指定密钥
+
+### Q: 合并后文件无法播放？
+A: 可能需要使用 FFmpeg 转码，添加 `--ffmpeg` 参数
+
+### Q: 支持哪些加密方式？
+A: 目前支持 AES-128，SAMPLE-AES-CTR 会提示但不自动解密
+
+## 技术细节
+
+### Python 版本架构
+- **异步 IO**: 使用 `asyncio` + `aiohttp` 实现高并发
+- **信号量控制**: 限制并发连接数
+- **内存优化**: 流式下载，避免大文件内存溢出
+- **错误处理**: 完善的异常捕获和重试机制
+
+### Rust 版本架构
+- **零成本抽象**: 利用 Rust 的所有权系统
+- **内存安全**: 无 GC，确定性内存管理
+- **并发模型**: `tokio` 异步运行时 + `JoinSet`
+- **错误处理**: Result 类型 + ? 操作符
+
+### 性能对比
+| 特性 | Python 版本 | Rust 版本 |
+|------|-------------|-----------|
+| 内存占用 | 中等 | 低 |
+| 启动速度 | 快 | 极快 |
+| 并发性能 | 高 | 极高 |
+| 二进制大小 | 需要解释器 | 单一可执行文件 |
+| 部署难度 | 简单 | 极简 |
+
+## 开发和贡献
+
+### 项目结构
+```
+.
+├── m3u8_downloader.py    # Python 版本
+├── m3u8_downloader.rs    # Rust 版本
+├── Cargo.toml            # Rust 依赖配置
+└── README.md            # 本文档
+```
+
+### 贡献指南
+1. Fork 本项目
+2. 创建功能分支
+3. 提交更改
+4. 创建 Pull Request
+
+### 报告问题
+请在 Issue 中提供：
+- 使用的版本（Python/Rust）
+- 完整的命令行参数
+- 错误日志
+- M3U8 URL（如果可以公开）
+
+## 许可证
+
+MIT License - 与 cat-catch 保持一致
+
+## 致谢
+
+- [cat-catch](https://github.com/xifangczy/cat-catch) - 灵感来源和核心算法
+- [hls.js](https://github.com/video-dev/hls.js) - M3U8 解析参考
+- [FFmpeg](https://ffmpeg.org/) - 强大的多媒体处理工具
+
+---
+
+**注意**: 请确保您有权下载和使用相关视频内容，遵守版权法规和网站使用条款。

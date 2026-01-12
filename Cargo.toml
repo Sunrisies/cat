@@ -1,0 +1,20 @@
+[package]
+name = "m3u8_downloader"
+version = "1.0.0"
+edition = "2021"
+description = "M3U8 多线程下载器 - 基于 cat-catch 扩展逻辑"
+authors = ["M3U8 Downloader"]
+
+[dependencies]
+tokio = { version = "1.0", features = ["full"] }
+reqwest = { version = "0.11", features = ["json", "stream"] }
+regex = "1.0"
+base64 = "0.21"
+aes = "0.8"
+block-modes = "0.9"
+hex = "0.4"
+chrono = "0.4"
+
+[[bin]]
+name = "m3u8_downloader"
+path = "m3u8_downloader.rs"
